@@ -28,25 +28,122 @@ function updateCartBadge() {
 
 function addToCart(item) {
   const cart = getCart();
-  const existing = cart.find(entry => entry.id === item.id);
+  const existing = cart.find(entry => Number(entry.id) === Number(item.id));
 
   if (existing) {
     existing.qty += 1;
   } else {
-    cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+    cart.push({ id: Number(item.id), name: item.name, price: Number(item.price), qty: 1 });
   }
   saveCart(cart);
 }
 
-// --- Меню: фильтрация, сортировка и добавление в корзину ---
+// --- Создание карточки блюда (без innerHTML) ---
 
-function initMenu() {
+function buildDishCard(dish, withCartBtn) {
+  const article = document.createElement('article');
+  article.className = 'card';
+  article.dataset.id = String(dish.id);
+  article.dataset.name = dish.name;
+  article.dataset.category = dish.category;
+  article.dataset.price = String(dish.price);
+
+  const img = document.createElement('img');
+  img.src = dish.image;
+  img.alt = dish.name;
+  img.width = 600;
+  img.height = 400;
+  img.loading = 'lazy';
+
+  const body = document.createElement('div');
+  body.className = 'card-body';
+
+  const h3 = document.createElement('h3');
+  const link = document.createElement('a');
+  link.href = `dish.html?id=${dish.id}`;
+  link.textContent = dish.name;
+  h3.append(link);
+
+  const desc = document.createElement('p');
+  desc.className = 'card-desc';
+  desc.textContent = `${dish.description} (${dish.weight})`;
+
+  const footer = document.createElement('div');
+  footer.className = 'card-footer';
+
+  const price = document.createElement('strong');
+  price.className = 'price';
+  price.textContent = `${dish.price} ₽`;
+
+  if (withCartBtn) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary btn-small js-add-cart';
+    btn.textContent = 'В корзину';
+    footer.append(price, btn);
+  } else {
+    const openLink = document.createElement('a');
+    openLink.className = 'btn btn-outline';
+    openLink.href = `dish.html?id=${dish.id}`;
+    openLink.textContent = 'Открыть блюдо';
+    footer.append(price, openLink);
+  }
+
+  body.append(h3, desc, footer);
+  article.append(img, body);
+  return article;
+}
+
+// --- Главная: популярные блюда с сервера ---
+
+async function initPopular() {
+  const grid = document.querySelector('#popular-grid');
+  if (!grid) return;
+
+  grid.textContent = 'Загружаем популярные блюда...';
+  try {
+    const res = await fetch('/api/dishes?popular=1');
+    if (!res.ok) throw new Error('Ошибка сервера');
+    const dishes = await res.json();
+
+    grid.textContent = '';
+    const fragment = document.createDocumentFragment();
+    dishes.forEach(dish => fragment.append(buildDishCard(dish, false)));
+    grid.append(fragment);
+  } catch {
+    grid.textContent = 'Не удалось загрузить блюда с сервера.';
+  }
+}
+
+// --- Меню: загрузка 15 блюд, фильтрация, сортировка и корзина ---
+
+async function initMenu() {
   const grid = document.querySelector('#dish-grid');
   const form = document.querySelector('#filter-form');
   const emptyMsg = document.querySelector('#menu-empty');
   if (!grid || !form) return;
 
-  const cards = Array.from(grid.querySelectorAll('.card'));
+  let cards = [];
+  grid.textContent = 'Загружаем меню...';
+
+  try {
+    const res = await fetch('/api/dishes');
+    if (!res.ok) throw new Error('Ошибка сервера');
+    const dishes = await res.json();
+
+    grid.textContent = '';
+    const fragment = document.createDocumentFragment();
+    dishes.forEach(dish => {
+      const card = buildDishCard(dish, true);
+      cards.push(card);
+      fragment.append(card);
+    });
+    grid.append(fragment);
+  } catch {
+    grid.textContent = 'Не удалось загрузить меню с сервера.';
+    return;
+  }
+
   const categorySelect = form.querySelector('#category');
   const sortSelect = form.querySelector('#sort');
   const searchInput = form.querySelector('#search');
@@ -59,8 +156,7 @@ function initMenu() {
     const visible = cards.filter(card => {
       const matchCat = category === 'all' || card.dataset.category === category;
       const name = (card.dataset.name ?? '').toLowerCase();
-      const matchText = name.includes(query);
-      return matchCat && matchText;
+      return matchCat && name.includes(query);
     });
 
     if (sortMode === 'price-asc') {
@@ -91,7 +187,6 @@ function initMenu() {
   sortSelect.addEventListener('change', applyFilters);
   searchInput.addEventListener('input', applyFilters);
 
-  // Делегирование кликов по кнопкам "В корзину"
   grid.addEventListener('click', event => {
     const btn = event.target.closest('.js-add-cart');
     if (!btn) return;
@@ -110,7 +205,83 @@ function initMenu() {
   });
 }
 
-// --- Страница заказа: рендер корзины и валидация ---
+// --- Страница одного блюда ---
+
+async function initDishPage() {
+  const container = document.querySelector('#dish-detail');
+  if (!container) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const dishId = params.get('id') ?? '1';
+
+  try {
+    const res = await fetch(`/api/dishes/${encodeURIComponent(dishId)}`);
+    if (!res.ok) throw new Error('Блюдо не найдено');
+    const dish = await res.json();
+
+    document.title = `${dish.name} — Бистро «Базилик»`;
+    container.textContent = '';
+
+    const media = document.createElement('div');
+    media.className = 'dish-media';
+    const img = document.createElement('img');
+    img.src = dish.image;
+    img.alt = dish.name;
+    img.width = 600;
+    img.height = 400;
+    media.append(img);
+
+    const info = document.createElement('div');
+    info.className = 'dish-info';
+
+    const h1 = document.createElement('h1');
+    h1.textContent = dish.name;
+
+    const price = document.createElement('p');
+    price.className = 'dish-price';
+    price.textContent = `${dish.price} ₽`;
+
+    const desc = document.createElement('p');
+    desc.textContent = dish.description;
+
+    const h2 = document.createElement('h2');
+    h2.textContent = 'Характеристики';
+
+    const dl = document.createElement('dl');
+    dl.className = 'specs';
+    const specs = [
+      ['Вес', dish.weight],
+      ['Калорийность', `${dish.calories} ккал на 100 г`],
+      ['Время приготовления', dish.prep_time],
+    ];
+    specs.forEach(([label, val]) => {
+      const dt = document.createElement('dt');
+      dt.textContent = label;
+      const dd = document.createElement('dd');
+      dd.textContent = val;
+      dl.append(dt, dd);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'btn btn-primary';
+    addBtn.textContent = 'Добавить в корзину';
+    addBtn.addEventListener('click', () => {
+      addToCart({ id: dish.id, name: dish.name, price: dish.price });
+      addBtn.textContent = 'Добавлено в корзину';
+      setTimeout(() => {
+        addBtn.textContent = 'Добавить в корзину';
+      }, 900);
+    });
+
+    info.append(h1, price, desc, h2, dl, addBtn);
+    container.append(media, info);
+  } catch {
+    container.textContent = 'Блюдо не найдено или сервер недоступен.';
+  }
+}
+
+// --- Страница заказа: рендер корзины и отправка на сервер ---
 
 function renderCart() {
   const list = document.querySelector('#cart-list');
@@ -139,7 +310,7 @@ function renderCart() {
 
     const li = document.createElement('li');
     li.className = 'order-item';
-    li.dataset.id = item.id;
+    li.dataset.id = String(item.id);
 
     const info = document.createElement('div');
     const title = document.createElement('strong');
@@ -188,9 +359,9 @@ function initOrderPage() {
     const itemEl = event.target.closest('.order-item');
     if (!itemEl) return;
 
-    const id = itemEl.dataset.id;
+    const id = Number(itemEl.dataset.id);
     const cart = getCart();
-    const entry = cart.find(item => item.id === id);
+    const entry = cart.find(item => Number(item.id) === id);
     if (!entry) return;
 
     if (event.target.closest('.js-qty-inc')) {
@@ -205,18 +376,211 @@ function initOrderPage() {
     renderCart();
   });
 
-  bindValidation(form, () => {
-    if (getCart().length === 0) {
+  bindValidation(form, async () => {
+    const cart = getCart();
+    if (cart.length === 0) {
       showFormStatus(statusBox, 'Добавьте хотя бы одно блюдо в корзину перед оформлением.', true);
       return;
     }
+
     const data = new FormData(form);
-    const name = data.get('name');
-    showFormStatus(statusBox, `${name}, заказ проверен и готов к отправке (сохранение появится в ПР 3).`, false);
-    form.reset();
-    saveCart([]);
-    renderCart();
+    const payload = {
+      customer_name: data.get('name'),
+      phone: data.get('phone'),
+      address: data.get('address'),
+      delivery_time: data.get('delivery_time'),
+      comment: data.get('comment') ?? '',
+      items: cart.map(item => ({ dish_id: Number(item.id), quantity: item.qty })),
+    };
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.status === 401) {
+        showFormStatus(statusBox, 'Для оформления заказа войдите в аккаунт на странице «Кабинет».', true);
+        return;
+      }
+
+      const body = await res.json();
+      if (!res.ok) {
+        showFormStatus(statusBox, body.detail ?? 'Ошибка при оформлении заказа.', true);
+        return;
+      }
+
+      showFormStatus(
+        statusBox,
+        `Заказ №${body.id} оформлен (${body.total_price} ₽). Статус можно отслеживать в личном кабинете.`,
+        false
+      );
+      form.reset();
+      saveCart([]);
+      renderCart();
+    } catch {
+      showFormStatus(statusBox, 'Нет связи с сервером. Попробуйте позже.', true);
+    }
   });
+}
+
+// --- Личный кабинет и авторизация ---
+
+async function updateNavAuth() {
+  const navLink = document.querySelector('#nav-account');
+  if (!navLink) return;
+
+  try {
+    const res = await fetch('/api/me');
+    if (res.ok) {
+      const user = await res.json();
+      navLink.textContent = user.name;
+    }
+  } catch {
+    // Оставляем стандартный текст "Кабинет"
+  }
+}
+
+async function loadMyOrders() {
+  const container = document.querySelector('#orders-container');
+  const emptyMsg = document.querySelector('#orders-empty');
+  if (!container) return;
+
+  container.textContent = 'Загружаем заказы...';
+  try {
+    const res = await fetch('/api/orders/my');
+    if (!res.ok) throw new Error('Ошибка загрузки');
+    const orders = await res.json();
+
+    container.textContent = '';
+    if (orders.length === 0) {
+      emptyMsg.classList.remove('is-hidden');
+      return;
+    }
+
+    emptyMsg.classList.add('is-hidden');
+    const fragment = document.createDocumentFragment();
+
+    orders.forEach(order => {
+      const card = document.createElement('article');
+      card.className = 'order-card';
+
+      const head = document.createElement('div');
+      head.className = 'order-card-head';
+
+      const title = document.createElement('strong');
+      title.textContent = `Заказ №${order.id} от ${order.created_at}`;
+
+      const badge = document.createElement('span');
+      badge.className = 'status-badge';
+      badge.textContent = order.status;
+      head.append(title, badge);
+
+      const addr = document.createElement('p');
+      addr.className = 'muted';
+      addr.textContent = `Адрес: ${order.address}`;
+
+      const ul = document.createElement('ul');
+      order.items.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `${item.name} — ${item.quantity} шт. (${item.price * item.quantity} ₽)`;
+        ul.append(li);
+      });
+
+      const total = document.createElement('strong');
+      total.textContent = `Итого: ${order.total_price} ₽`;
+
+      card.append(head, addr, ul, total);
+      fragment.append(card);
+    });
+
+    container.append(fragment);
+  } catch {
+    container.textContent = 'Не удалось загрузить историю заказов.';
+  }
+}
+
+async function initAccountPage() {
+  const authSection = document.querySelector('#auth-section');
+  const profileSection = document.querySelector('#profile-section');
+  if (!authSection || !profileSection) return;
+
+  async function refreshState() {
+    try {
+      const res = await fetch('/api/me');
+      if (res.ok) {
+        const user = await res.json();
+        authSection.classList.add('is-hidden');
+        profileSection.classList.remove('is-hidden');
+        document.querySelector('#profile-name').textContent = user.name;
+        document.querySelector('#profile-email').textContent = user.email;
+        updateNavAuth();
+        loadMyOrders();
+      } else {
+        profileSection.classList.add('is-hidden');
+        authSection.classList.remove('is-hidden');
+      }
+    } catch {
+      authSection.classList.remove('is-hidden');
+    }
+  }
+
+  const loginForm = document.querySelector('#login-form');
+  const loginStatus = document.querySelector('#login-status');
+  bindValidation(loginForm, async () => {
+    const data = new FormData(loginForm);
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: data.get('email'), password: data.get('password') }),
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        showFormStatus(loginStatus, body.detail ?? 'Ошибка входа', true);
+        return;
+      }
+      loginForm.reset();
+      refreshState();
+    } catch {
+      showFormStatus(loginStatus, 'Нет связи с сервером.', true);
+    }
+  });
+
+  const regForm = document.querySelector('#register-form');
+  const regStatus = document.querySelector('#reg-status');
+  bindValidation(regForm, async () => {
+    const data = new FormData(regForm);
+    try {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: data.get('name'),
+          email: data.get('email'),
+          password: data.get('password'),
+        }),
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        showFormStatus(regStatus, body.detail ?? 'Ошибка регистрации', true);
+        return;
+      }
+      regForm.reset();
+      refreshState();
+    } catch {
+      showFormStatus(regStatus, 'Нет связи с сервером.', true);
+    }
+  });
+
+  document.querySelector('#logout-btn').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    document.querySelector('#nav-account').textContent = 'Кабинет';
+    refreshState();
+  });
+
+  refreshState();
 }
 
 // --- Валидация форм ---
@@ -294,7 +658,7 @@ function initFeedbackForm() {
   });
 }
 
-// --- Внешний API: Open-Meteo (погода и время доставки) ---
+// --- Внешний API: Open-Meteo ---
 
 async function loadWeather() {
   const box = document.querySelector('#delivery-weather');
@@ -305,9 +669,7 @@ async function loadWeather() {
 
   try {
     const response = await fetch(WEATHER_URL);
-    if (!response.ok) {
-      throw new Error(`Сервер ответил кодом ${response.status}`);
-    }
+    if (!response.ok) throw new Error(`Код ${response.status}`);
 
     const data = await response.json();
     const current = data.current;
@@ -355,7 +717,11 @@ async function loadWeather() {
 // --- Запуск ---
 
 updateCartBadge();
+updateNavAuth();
+initPopular();
 initMenu();
+initDishPage();
 initOrderPage();
+initAccountPage();
 initFeedbackForm();
 loadWeather();

@@ -460,9 +460,6 @@ h3 {
   }
 }
 /* Состояния и интерактивные элементы (ПР 2) */
-.is-hidden {
-  display: none;
-}
 
 .cart-badge {
   display: inline-block;
@@ -539,4 +536,51 @@ h3 {
   background: #fdecec;
   border: 1px solid #b42318;
   color: #7a1810;
+}
+/* Личный кабинет и история заказов (ПР 3) */
+.profile-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profile-bar h2 {
+  margin-bottom: 0.2rem;
+}
+
+.orders-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.order-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.order-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 6px;
+  background: #e9f3ec;
+  color: var(--brand);
+}
+.is-hidden {
+  display: none;
 }

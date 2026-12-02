@@ -20,6 +20,7 @@
           <li><a href="menu.html">Меню</a></li>
           <li><a href="order.html">Заказ <span class="cart-badge is-hidden" id="cart-count">0</span></a></li>
           <li><a href="contacts.html">Контакты</a></li>
+          <li><a href="account.html" id="nav-account">Кабинет</a></li>
         </ul>
       </nav>
     </div>
@@ -41,67 +42,7 @@
         <a class="text-link" href="menu.html">Смотреть все меню</a>
       </div>
 
-      <div class="dish-grid">
-        <article class="card">
-          <img src="img/dishes/dish-1.jpg" alt="Пицца Маргарита с томатами и базиликом" width="600" height="400" loading="lazy">
-          <div class="card-body">
-            <h3><a href="dish.html">Пицца Маргарита</a></h3>
-            <p class="card-desc">Томатный соус, моцарелла, свежий базилик, 420 г.</p>
-            <div class="card-footer">
-              <strong class="price">540 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть блюдо</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="card">
-          <img src="img/dishes/dish-2.jpg" alt="Паста Карбонара с беконом и пармезаном" width="600" height="400" loading="lazy">
-          <div class="card-body">
-            <h3><a href="dish.html">Паста Карбонара</a></h3>
-            <p class="card-desc">Спагетти, копченый бекон, сливки, желток, пармезан, 330 г.</p>
-            <div class="card-footer">
-              <strong class="price">490 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть блюдо</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="card">
-          <img src="img/dishes/dish-3.jpg" alt="Тыквенный крем-суп с семечками и гренками" width="600" height="400" loading="lazy">
-          <div class="card-body">
-            <h3><a href="dish.html">Тыквенный крем-суп</a></h3>
-            <p class="card-desc">Запеченная тыква, сливки, тыквенные семечки, гренки, 300 г.</p>
-            <div class="card-footer">
-              <strong class="price">360 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть блюдо</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="card">
-          <img src="img/dishes/dish-4.jpg" alt="Салат Цезарь с куриным филе и сухариками" width="600" height="400" loading="lazy">
-          <div class="card-body">
-            <h3><a href="dish.html">Цезарь с курицей</a></h3>
-            <p class="card-desc">Салат романо, куриное филе гриль, соус цезарь, томаты черри, 260 г.</p>
-            <div class="card-footer">
-              <strong class="price">440 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть блюдо</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="card">
-          <img src="img/dishes/dish-5.jpg" alt="Том Ям с креветками и рисом" width="600" height="400" loading="lazy">
-          <div class="card-body">
-            <h3><a href="dish.html">Том Ям с креветками</a></h3>
-            <p class="card-desc">Острый бульон на кокосовом молоке, креветки, грибы, рис, 400 г.</p>
-            <div class="card-footer">
-              <strong class="price">590 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть блюдо</a>
-            </div>
-          </div>
-        </article>
-      </div>
+      <div class="dish-grid" id="popular-grid"></div>
     </section>
   </main>
 
