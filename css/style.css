@@ -101,7 +101,7 @@ h3 {
 .site-nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.45rem 0.7rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -110,6 +110,7 @@ h3 {
 .site-nav a {
   text-decoration: none;
   color: var(--ink);
+  font-size: 0.9rem;
   font-weight: 500;
   padding: 0.25rem 0;
 }
@@ -408,25 +409,22 @@ h3 {
   font-style: normal;
 }
 
-/* Подвал */
-.site-footer {
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  margin-top: 3rem;
-}
-
 .footer-inner {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
   padding-top: 1.25rem;
-  padding-bottom: 1.25rem;
+  padding-bottom: 4.5rem;
   font-size: 0.9rem;
   color: var(--muted);
 }
 
 .footer-inner p {
   margin: 0;
+}
+
+.footer-inner a[href^="tel:"] {
+  white-space: nowrap;
 }
 
 /* Адаптация для планшетов и десктопов */
@@ -447,17 +445,76 @@ h3 {
   }
 }
 
-@media (min-width: 820px) {
-  h1 {
-    font-size: 2rem;
+@media (min-width: 640px) {
+  .header-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
   }
 
-  .dish-detail,
-  .order-layout,
-  .contacts-layout {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
+  .site-nav ul {
+    gap: 1.25rem;
   }
+
+  .site-nav a {
+    font-size: 1rem;
+  }
+
+  .filter-form {
+    grid-template-columns: 1fr 1fr 1fr auto;
+  }
+
+  .footer-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-bottom: 1.25rem;
+  }
+}
+/* Плавающая корзина для мобильных экранов */
+.floating-cart {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1rem;
+  background: var(--brand);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--brand-hover);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.floating-cart:hover {
+  background: var(--brand-hover);
+}
+
+.floating-cart.is-updated {
+  transform: scale(1.06);
+}
+
+.floating-cart-count {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.82rem;
+  background: #ffffff;
+  color: var(--brand);
+  border-radius: 999px;
+}
+
+@media (min-width: 640px) {
+  .floating-cart {
+    display: none;
+  }
+}
+
+.is-hidden {
+  display: none;
 }
 /* Состояния и интерактивные элементы (ПР 2) */
 .is-hidden {
