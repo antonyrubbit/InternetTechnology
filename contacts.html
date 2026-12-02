@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Контакты — Бистро «Базилик»</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -17,7 +18,7 @@
         <ul>
           <li><a href="index.html">Главная</a></li>
           <li><a href="menu.html">Меню</a></li>
-          <li><a href="order.html">Заказ</a></li>
+          <li><a href="order.html">Заказ <span class="cart-badge is-hidden" id="cart-count">0</span></a></li>
           <li><a href="contacts.html" aria-current="page">Контакты</a></li>
         </ul>
       </nav>
@@ -41,23 +42,27 @@
 
       <section class="panel">
         <h2>Обратная связь</h2>
-        <form class="stack-form" id="feedback-form" action="#" method="post">
+        <form class="stack-form" id="feedback-form" action="#" method="post" novalidate>
           <div class="field">
             <label for="fb-name">Ваше имя</label>
-            <input type="text" id="fb-name" name="name" required minlength="2">
+            <input type="text" id="fb-name" name="name" required minlength="2" aria-describedby="err-fb-name">
+            <span class="field-error" id="err-fb-name"></span>
           </div>
 
           <div class="field">
             <label for="fb-email">Электронная почта</label>
-            <input type="email" id="fb-email" name="email" required>
+            <input type="email" id="fb-email" name="email" required aria-describedby="err-fb-email">
+            <span class="field-error" id="err-fb-email"></span>
           </div>
 
           <div class="field">
             <label for="fb-message">Сообщение</label>
-            <textarea id="fb-message" name="message" rows="4" required minlength="10"></textarea>
+            <textarea id="fb-message" name="message" rows="4" required minlength="10" aria-describedby="err-fb-message"></textarea>
+            <span class="field-error" id="err-fb-message"></span>
           </div>
 
           <button class="btn btn-primary" type="submit">Отправить сообщение</button>
+          <div class="form-status is-hidden" id="fb-status" role="status"></div>
         </form>
       </section>
     </div>

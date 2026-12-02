@@ -459,3 +459,84 @@ h3 {
     align-items: start;
   }
 }
+/* Состояния и интерактивные элементы (ПР 2) */
+.is-hidden {
+  display: none;
+}
+
+.cart-badge {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.8rem;
+  background: var(--brand);
+  color: #ffffff;
+  border-radius: 12px;
+}
+
+.btn-small {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.88rem;
+}
+
+.weather-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--brand);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.weather-box.is-error {
+  border-left-color: #b42318;
+}
+
+.weather-box p {
+  margin: 0;
+}
+
+.empty-msg {
+  color: var(--muted);
+  margin: 1rem 0;
+}
+
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.field input.is-error,
+.field textarea.is-error {
+  border-color: #b42318;
+}
+
+.field-error {
+  color: #b42318;
+  font-size: 0.85rem;
+  min-height: 1.1em;
+}
+
+.form-status {
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-size: 0.92rem;
+}
+
+.form-status.is-success {
+  background: #e9f3ec;
+  border: 1px solid var(--brand);
+  color: var(--ink);
+}
+
+.form-status.is-error {
+  background: #fdecec;
+  border: 1px solid #b42318;
+  color: #7a1810;
+}

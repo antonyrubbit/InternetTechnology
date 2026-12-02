@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Меню — Бистро «Базилик»</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -17,7 +18,7 @@
         <ul>
           <li><a href="index.html">Главная</a></li>
           <li><a href="menu.html" aria-current="page">Меню</a></li>
-          <li><a href="order.html">Заказ</a></li>
+          <li><a href="order.html">Заказ <span class="cart-badge is-hidden" id="cart-count">0</span></a></li>
           <li><a href="contacts.html">Контакты</a></li>
         </ul>
       </nav>
@@ -28,7 +29,7 @@
     <h1>Меню бистро</h1>
 
     <section class="filters" aria-label="Фильтрация и сортировка меню">
-      <form class="filter-form" action="#" method="get">
+      <form class="filter-form" action="#" method="get" id="filter-form">
         <div class="field">
           <label for="category">Категория</label>
           <select id="category" name="category">
@@ -61,147 +62,148 @@
 
     <section class="section">
       <h2>Все позиции</h2>
-      <div class="dish-grid">
-        <article class="card" data-category="pizza" data-price="540">
+      <div class="dish-grid" id="dish-grid">
+        <p id="menu-empty" class="empty-msg is-hidden">По вашему запросу блюд не найдено.</p>
+        <article class="card" data-id="1" data-name="Пицца Маргарита" data-category="pizza" data-price="540">
           <img src="img/dishes/dish-1.jpg" alt="Пицца Маргарита с томатами и базиликом" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Пицца Маргарита</a></h3>
             <p class="card-desc">Томатный соус, моцарелла, свежий базилик, 420 г.</p>
             <div class="card-footer">
               <strong class="price">540 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="pasta" data-price="490">
+        <article class="card" data-id="2" data-name="Паста Карбонара" data-category="pasta" data-price="490">
           <img src="img/dishes/dish-2.jpg" alt="Паста Карбонара с беконом и пармезаном" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Паста Карбонара</a></h3>
             <p class="card-desc">Спагетти, копченый бекон, сливки, желток, пармезан, 330 г.</p>
             <div class="card-footer">
               <strong class="price">490 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="soup" data-price="360">
+        <article class="card" data-id="3" data-name="Тыквенный крем-суп" data-category="soup" data-price="360">
           <img src="img/dishes/dish-3.jpg" alt="Тыквенный крем-суп с семечками" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Тыквенный крем-суп</a></h3>
             <p class="card-desc">Запеченная тыква, сливки, тыквенные семечки, гренки, 300 г.</p>
             <div class="card-footer">
               <strong class="price">360 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="salad" data-price="440">
+        <article class="card" data-id="4" data-name="Цезарь с курицей" data-category="salad" data-price="440">
           <img src="img/dishes/dish-4.jpg" alt="Салат Цезарь с курицей" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Цезарь с курицей</a></h3>
             <p class="card-desc">Салат романо, куриное филе гриль, соус цезарь, черри, 260 г.</p>
             <div class="card-footer">
               <strong class="price">440 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="soup" data-price="590">
+        <article class="card" data-id="5" data-name="Том Ям с креветками" data-category="soup" data-price="590">
           <img src="img/dishes/dish-5.jpg" alt="Суп Том Ям с креветками и рисом" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Том Ям с креветками</a></h3>
             <p class="card-desc">Острый бульон на кокосовом молоке, креветки, грибы, рис, 400 г.</p>
             <div class="card-footer">
               <strong class="price">590 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="pizza" data-price="620">
+        <article class="card" data-id="6" data-name="Пицца Пепперони" data-category="pizza" data-price="620">
           <img src="img/dishes/dish-6.jpg" alt="Пицца Пепперони с острой колбасой" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Пицца Пепперони</a></h3>
             <p class="card-desc">Томатный соус, моцарелла, колбаса пепперони, орегано, 450 г.</p>
             <div class="card-footer">
               <strong class="price">620 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="pizza" data-price="650">
+        <article class="card" data-id="7" data-name="Пицца Четыре сыра" data-category="pizza" data-price="650">
           <img src="img/dishes/dish-7.jpg" alt="Пицца Четыре сыра на тонком тесте" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Пицца Четыре сыра</a></h3>
             <p class="card-desc">Моцарелла, горгонзола, пармезан, чеддер, сливочный соус, 430 г.</p>
             <div class="card-footer">
               <strong class="price">650 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="pasta" data-price="520">
+        <article class="card" data-id="8" data-name="Паста Болоньезе" data-category="pasta" data-price="520">
           <img src="img/dishes/dish-8.jpg" alt="Паста Болоньезе с мясным соусом" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Паста Болоньезе</a></h3>
             <p class="card-desc">Тальятелле, томленая говядина в томатном соусе, пармезан, 350 г.</p>
             <div class="card-footer">
               <strong class="price">520 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="salad" data-price="390">
+        <article class="card" data-id="9" data-name="Греческий салат" data-category="salad" data-price="390">
           <img src="img/dishes/dish-9.jpg" alt="Греческий салат с сыром фета и оливками" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Греческий салат</a></h3>
             <p class="card-desc">Огурцы, томаты, болгарский перец, маслины, сыр фета, 280 г.</p>
             <div class="card-footer">
               <strong class="price">390 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="soup" data-price="340">
+        <article class="card" data-id="10" data-name="Борщ с говядиной" data-category="soup" data-price="340">
           <img src="img/dishes/dish-10.jpg" alt="Домашний борщ со сметаной и пампушкой" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Борщ с говядиной</a></h3>
             <p class="card-desc">Насыщенный бульон, говядина, свекла, сметана и чесночная булочка, 350 г.</p>
             <div class="card-footer">
               <strong class="price">340 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="dessert" data-price="320">
+        <article class="card" data-id="11" data-name="Чизкейк Нью-Йорк" data-category="dessert" data-price="320">
           <img src="img/dishes/dish-11.jpg" alt="Классический чизкейк Нью-Йорк с ягодным соусом" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Чизкейк Нью-Йорк</a></h3>
             <p class="card-desc">Сливочный сыр на песочной основе, подается с ягодным соусом, 140 г.</p>
             <div class="card-footer">
               <strong class="price">320 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>
 
-        <article class="card" data-category="dessert" data-price="190">
+        <article class="card" data-id="12" data-name="Морс облепиховый" data-category="dessert" data-price="190">
           <img src="img/dishes/dish-12.jpg" alt="Домашний облепиховый морс в бутылке" width="600" height="400" loading="lazy">
           <div class="card-body">
             <h3><a href="dish.html">Морс облепиховый</a></h3>
             <p class="card-desc">Натуральная облепиха, немного сахара, родниковая вода, 500 мл.</p>
             <div class="card-footer">
               <strong class="price">190 ₽</strong>
-              <a class="btn btn-outline" href="dish.html">Открыть</a>
+              <button class="btn btn-primary btn-small js-add-cart" type="button">В корзину</button>
             </div>
           </div>
         </article>

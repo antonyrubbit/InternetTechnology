@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Бистро «Базилик» — доставка еды</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -17,7 +18,7 @@
         <ul>
           <li><a href="index.html" aria-current="page">Главная</a></li>
           <li><a href="menu.html">Меню</a></li>
-          <li><a href="order.html">Заказ</a></li>
+          <li><a href="order.html">Заказ <span class="cart-badge is-hidden" id="cart-count">0</span></a></li>
           <li><a href="contacts.html">Контакты</a></li>
         </ul>
       </nav>
@@ -29,6 +30,9 @@
       <h1>Домашняя кухня с доставкой за 45 минут</h1>
       <p class="hero-text">Готовим пасту, пиццу на тонком тесте, супы и салаты из свежих продуктов. Доставляем горячим по всему городу ежедневно с 10:00 до 23:00.</p>
       <a class="btn btn-primary" href="menu.html">Перейти в меню</a>
+    </section>
+    <section class="weather-box" id="delivery-weather" aria-live="polite">
+      <p class="muted">Загружаем данные о погоде для расчета времени доставки...</p>
     </section>
 
     <section class="section">
