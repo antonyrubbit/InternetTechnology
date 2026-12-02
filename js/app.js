@@ -18,24 +18,33 @@ function saveCart(cart) {
 }
 
 function updateCartBadge() {
-  const badge = document.querySelector('#cart-count');
-  if (!badge) return;
-
   const totalQty = getCart().reduce((sum, item) => sum + item.qty, 0);
-  badge.textContent = String(totalQty);
-  badge.classList.toggle('is-hidden', totalQty === 0);
+  const badges = document.querySelectorAll('#cart-count, #floating-cart-count');
+
+  badges.forEach(badge => {
+    badge.textContent = String(totalQty);
+    badge.classList.toggle('is-hidden', totalQty === 0);
+  });
 }
 
 function addToCart(item) {
   const cart = getCart();
-  const existing = cart.find(entry => entry.id === item.id);
+  const existing = cart.find(entry => Number(entry.id) === Number(item.id));
 
   if (existing) {
     existing.qty += 1;
   } else {
-    cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+    cart.push({ id: Number(item.id), name: item.name, price: Number(item.price), qty: 1 });
   }
   saveCart(cart);
+
+  const floatingCart = document.querySelector('.floating-cart');
+  if (floatingCart) {
+    floatingCart.classList.add('is-updated');
+    setTimeout(() => {
+      floatingCart.classList.remove('is-updated');
+    }, 250);
+  }
 }
 
 // --- Меню: фильтрация, сортировка и добавление в корзину ---
