@@ -1,3 +1,14 @@
+import os
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+import bcrypt
+from dotenv import load_dotenv
+
+load_dotenv()
+
+DB_PATH = Path(os.getenv("DATABASE_PATH", str(Path(__file__).parent / "bistro.db")))
 import sqlite3
 from pathlib import Path
 
@@ -110,4 +121,19 @@ def init_db() -> None:
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 SEED_DISHES,
+                
             )
+        demo_email = os.getenv("DEMO_EMAIL", "").strip().lower()
+        demo_pass = os.getenv("DEMO_PASSWORD", "")
+        if demo_email and demo_pass:
+            exists = conn.execute("SELECT id FROM users WHERE email = ?", (demo_email,)).fetchone()
+            if not exists:
+                pw_hash = bcrypt.hashpw(
+                    demo_pass.encode("utf-8"), bcrypt.gensalt()
+                ).decode("utf-8")
+                conn.execute(
+                    "INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)",
+                    ("Тестовый клиент", demo_email, pw_hash,
+                    datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")),
+                )
+        
