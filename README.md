@@ -29,6 +29,7 @@ https://bistro-bazilik.onrender.com
 2. Соберите и запустите контейнер:
    ```bash
    docker build -t bistro-bazilik .
+<<<<<<< HEAD
    docker run -p 8000:8000 --env-file .env bistro-bazilik
 
 ## Что реализовано по этапам
@@ -37,3 +38,6 @@ https://bistro-bazilik.onrender.com
 - **ПР 2 (ветка `pr2-js-api`):** фильтрация, сортировка и поиск в меню без перезагрузки страницы, корзина в `localStorage`, клиентская валидация форм, расчет времени доставки по текущей погоде через внешний API Open-Meteo с обработкой ошибок сети.
 - **ПР 3 (ветка `pr3-backend`):** сервер на FastAPI, база данных SQLite с параметризованными запросами, регистрация и вход с хешированием паролей (`bcrypt`) и HttpOnly cookie, оформление заказов и просмотр их статуса в личном кабинете.
 - **ПР 4 (ветка `pr4-deploy`):** вынос конфигурации в переменные окружения (`.env`), контейнеризация в `Dockerfile`, публикация на хостинге с поддержкой HTTPS.
+=======
+   docker run -p 8000:8000 --env-file .env bistro-bazilik
+>>>>>>> 76909c7 (Update README for PR 1-4 defense)
