@@ -154,6 +154,10 @@ h3 {
 
 /* Главная и секции */
 .hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: center;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -169,6 +173,31 @@ h3 {
   max-width: 60ch;
   color: var(--muted);
   margin: 0 0 1.25rem;
+}
+
+.hero-aside {
+  display: grid;
+  gap: 0.65rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.hero-stat strong {
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.hero-stat span {
+  font-size: 0.88rem;
+  color: var(--muted);
 }
 
 .section {
@@ -311,11 +340,24 @@ h3 {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.5rem;
+  align-items: start;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.25rem;
   margin-bottom: 2rem;
+}
+
+.dish-media img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.dish-info {
+  display: flex;
+  flex-direction: column;
 }
 
 .dish-detail h1 {
@@ -435,23 +477,6 @@ h3 {
     align-items: center;
   }
 
-  .filter-form {
-    grid-template-columns: 1fr 1fr 1fr auto;
-  }
-
-  .footer-inner {
-    flex-direction: row;
-    justify-content: space-between;
-  }
-}
-
-@media (min-width: 640px) {
-  .header-inner {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
-
   .site-nav ul {
     gap: 1.25rem;
   }
@@ -470,6 +495,23 @@ h3 {
     padding-bottom: 1.25rem;
   }
 }
+
+@media (min-width: 768px) {
+  .dish-detail {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 2rem;
+    padding: 1.75rem;
+  }
+}
+
+@media (min-width: 820px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+    gap: 2rem;
+    padding: 2rem;
+  }
+}
+
 /* Плавающая корзина для мобильных экранов */
 .floating-cart {
   position: fixed;
@@ -513,10 +555,10 @@ h3 {
   }
 }
 
+/* Состояния и интерактивные элементы (ПР 2) */
 .is-hidden {
   display: none;
 }
-/* Состояния и интерактивные элементы (ПР 2) */
 
 .cart-badge {
   display: inline-block;
@@ -594,6 +636,7 @@ h3 {
   border: 1px solid #b42318;
   color: #7a1810;
 }
+
 /* Личный кабинет и история заказов (ПР 3) */
 .profile-bar {
   display: flex;
@@ -637,7 +680,4 @@ h3 {
   border-radius: 6px;
   background: #e9f3ec;
   color: var(--brand);
-}
-.is-hidden {
-  display: none;
 }
