@@ -669,45 +669,39 @@ function initFeedbackForm() {
 // --- Дорожная обстановка и оценка доставки ---
 
 async function loadTraffic() {
-  const box = document.querySelector('#delivery-traffic, #delivery-weather');
+  const box = document.getElementById('delivery-weather');
   if (!box) return;
 
-  box.classList.remove('is-error');
-  box.textContent = 'Оцениваем дорожную ситуацию для расчёта доставки...';
+  box.innerHTML = '<p class="muted">Загружаем данные о погоде для расчёта времени доставки...</p>';
 
   try {
-    const response = await fetch(TRAFFIC_URL);
-    if (!response.ok) throw new Error(`Код ${response.status}`);
+    const url =
+      'https://api.open-meteo.com/v1/forecast' +
+      '?latitude=59.9343&longitude=30.3351' +
+      '&current=temperature_2m,precipitation,wind_speed_10m' +
+      '&timezone=Europe/Moscow';
 
-    const data = await response.json();
-    if (!data || !data.eta) {
-      box.textContent = 'Данные о трафике временно недоступны. Стандартное время доставки: 40–45 мин.';
-      return;
-    }
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
 
-    const scoreText = data.congestion_score !== undefined ? `Пробки: ${data.congestion_score}/10. ` : '';
-    const updatedText = data.updated_at ? ` (${data.updated_at})` : '';
+    const data = await res.json();
+    const temp = data.current.temperature_2m;
+    const precip = data.current.precipitation;
+    const wind = data.current.wind_speed_10m;
 
-    box.textContent = '';
-    const p = document.createElement('p');
-    const strong = document.createElement('strong');
-    strong.textContent = `Расчётное время доставки: ${data.eta}. `;
-    p.append(strong, `${scoreText}${data.note ?? ''}${updatedText}`);
-    box.append(p);
-  } catch {
-    box.classList.add('is-error');
-    box.textContent = '';
+    let eta = '35–45 мин';
+    if (precip > 0 || wind > 10) eta = '45–60 мин';
 
-    const p = document.createElement('p');
-    p.textContent = 'Не удалось получить оценку пробок. Ориентировочное время доставки: 45 мин.';
+    box.innerHTML =
+      `<p>Погода в Санкт-Петербурге: ${temp}°C, осадки: ${precip} мм, ветер: ${wind} км/ч. ` +
+      `Ориентировочное время доставки: ${eta}.</p>`;
+  } catch (err) {
+    box.innerHTML =
+      '<p class="error">Не удалось загрузить данные о погоде. ' +
+      '<button type="button" id="retry-weather">Повторить</button></p>';
 
-    const retryBtn = document.createElement('button');
-    retryBtn.type = 'button';
-    retryBtn.className = 'btn btn-outline btn-small';
-    retryBtn.textContent = 'Повторить';
-    retryBtn.addEventListener('click', loadTraffic);
-
-    box.append(p, retryBtn);
+    const retry = document.getElementById('retry-weather');
+    if (retry) retry.addEventListener('click', loadTraffic);
   }
 }
 

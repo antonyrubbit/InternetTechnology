@@ -3,7 +3,6 @@ import secrets
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import bcrypt
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -14,7 +13,8 @@ from pydantic import BaseModel, Field
 from db import get_conn, init_db
 
 BASE_DIR = Path(__file__).parent
-SESSION_COOKIE = "session_token"
+SESSION_COOKIE = os.getenv("SESSION_COOKIE", "session_token")
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() in ("1", "true", "yes")
 SPB_TZ = timezone(timedelta(hours=3))
 
 
@@ -58,7 +58,8 @@ class OrderIn(BaseModel):
     comment: str = ""
     items: list[OrderItemIn] = Field(min_length=1)
 
-
+class OrderStatusIn(BaseModel):
+    status: str = Field(min_length=3, max_length=40)
 # --- Вспомогательные функции авторизации ---
 
 def hash_password(password: str) -> str:
@@ -183,7 +184,13 @@ def register(payload: RegisterIn, response: Response):
             (token, user_id, created),
         )
 
-    response.set_cookie(key=SESSION_COOKIE, value=token, httponly=True, samesite="lax")
+    response.set_cookie(
+        key=SESSION_COOKIE,
+        value=token,
+        httponly=True,
+        samesite="lax",
+        secure=COOKIE_SECURE,
+    )   
     return {"id": user_id, "name": payload.name.strip(), "email": email}
 
 
@@ -205,7 +212,13 @@ def login(payload: LoginIn, response: Response):
             (token, user["id"], now_iso()),
         )
 
-    response.set_cookie(key=SESSION_COOKIE, value=token, httponly=True, samesite="lax")
+    response.set_cookie(
+        key=SESSION_COOKIE,
+        value=token,
+        httponly=True,
+        samesite="lax",
+        secure=COOKIE_SECURE,
+    )
     return {"id": user["id"], "name": user["name"], "email": user["email"]}
 
 
@@ -299,7 +312,30 @@ def my_orders(user: dict = Depends(get_current_user)):
 
     return result
 
+@app.patch("/api/orders/{order_id}/status")
+def update_order_status(
+    order_id: int,
+    payload: OrderStatusIn,
+    user: dict = Depends(get_current_user),
+):
+    allowed = {"Готовится", "В пути", "Доставлен", "Отменён"}
+    if payload.status not in allowed:
+        raise HTTPException(status_code=400, detail="Недопустимый статус заказа")
 
+    with get_conn() as conn:
+        order = conn.execute(
+            "SELECT id FROM orders WHERE id = ? AND user_id = ?",
+            (order_id, user["id"]),
+        ).fetchone()
+        if not order:
+            raise HTTPException(status_code=404, detail="Заказ не найден")
+
+        conn.execute(
+            "UPDATE orders SET status = ? WHERE id = ? AND user_id = ?",
+            (payload.status, order_id, user["id"]),
+        )
+
+    return {"id": order_id, "status": payload.status}
 # --- HTML-страницы ---
 
 @app.get("/")

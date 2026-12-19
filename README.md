@@ -12,9 +12,10 @@ https://bistro-bazilik.onrender.com
 
 ## Переменные окружения
 Настройки вынесены из кода (шаблон — `.env.example`):
-- `DB_PATH` — путь к файлу SQLite (по умолчанию `bistro.db`);
-- `APP_SECRET` — секрет приложения;
-- `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` — параметры демо-аккаунта (если используется автосоздание).
+- `DATABASE_PATH` — путь к файлу SQLite (по умолчанию `bistro.db`); поддерживается также `DB_PATH`;
+- `SESSION_COOKIE` — имя cookie сессии (по умолчанию `session_token`);
+- `COOKIE_SECURE` — `true` для HTTPS-продакшена, иначе `false`;
+- `DEMO_EMAIL`, `DEMO_PASSWORD` — параметры демо-аккаунта (поддерживаются также `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD`).
 
 ## Структура базы данных (SQLite)
 Пять связанных таблиц (в `dishes` — 15 позиций):

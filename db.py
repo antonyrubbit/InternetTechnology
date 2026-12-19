@@ -8,11 +8,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DB_PATH = Path(os.getenv("DATABASE_PATH", str(Path(__file__).parent / "bistro.db")))
-import sqlite3
-from pathlib import Path
-
-DB_PATH = Path(__file__).parent / "bistro.db"
+# Поддерживаем и DATABASE_PATH (код), и DB_PATH (README)
+DB_PATH = Path(
+    os.getenv("DATABASE_PATH")
+    or os.getenv("DB_PATH")
+    or str(Path(__file__).parent / "bistro.db")
+)
 
 SEED_DISHES = [
     ("Пицца Маргарита", "pizza", 540, "420 г", 245, "15 мин",
@@ -121,10 +122,11 @@ def init_db() -> None:
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 SEED_DISHES,
-                
             )
-        demo_email = os.getenv("DEMO_EMAIL", "").strip().lower()
-        demo_pass = os.getenv("DEMO_PASSWORD", "")
+
+        # Поддерживаем оба варианта имён из README и кода
+        demo_email = (os.getenv("DEMO_EMAIL") or os.getenv("DEMO_USER_EMAIL") or "").strip().lower()
+        demo_pass = os.getenv("DEMO_PASSWORD") or os.getenv("DEMO_USER_PASSWORD") or ""
         if demo_email and demo_pass:
             exists = conn.execute("SELECT id FROM users WHERE email = ?", (demo_email,)).fetchone()
             if not exists:
@@ -134,6 +136,5 @@ def init_db() -> None:
                 conn.execute(
                     "INSERT INTO users (name, email, password_hash, created_at) VALUES (?, ?, ?, ?)",
                     ("Тестовый клиент", demo_email, pw_hash,
-                    datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")),
+                     datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")),
                 )
-        
