@@ -1,80 +1,35 @@
 # Бистро «Базилик» — заказ еды из ресторана
 
-Учебный проект по дисциплине «Введение в интернет-технологии», **вариант № 16** (группа Б: заказ и бронирование). Рубин А.А. Н255Б
+Учебный проект по дисциплине «Введение в интернет-технологии», **вариант № 16** (группа Б: заказ и бронирование). Рубин А.А., Н255Б.
 
 ## Рабочий адрес приложения
 https://bistro-bazilik.onrender.com
 
-## Тестовая учетная запись
-Создается автоматически при инициализации базы данных из переменных окружения:
+## Тестовая учётная запись
+Создаётся при инициализации базы данных из переменных окружения (либо регистрируется на странице `/account.html`):
 - **Почта:** `demo@bazilik.ru`
 - **Пароль:** `demo12345`
 
+## Переменные окружения
+Настройки вынесены из кода (шаблон — `.env.example`):
+- `DB_PATH` — путь к файлу SQLite (по умолчанию `bistro.db`);
+- `APP_SECRET` — секрет приложения;
+- `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` — параметры демо-аккаунта (если используется автосоздание).
+
 ## Структура базы данных (SQLite)
-
-База данных состоит из 5 связанных таблиц:
-
-1. **`users`** — зарегистрированные пользователи:
-   - `id` (`INTEGER`, `PRIMARY KEY AUTOINCREMENT`) — идентификатор пользователя;
-   - `name` (`TEXT`, `NOT NULL`) — имя;
-   - `email` (`TEXT`, `UNIQUE`, `NOT NULL`) — электронная почта (логин);
-   - `password_hash` (`TEXT`, `NOT NULL`) — хеш пароля (`bcrypt`);
-   - `created_at` (`TEXT`, `NOT NULL`) — дата регистрации.
-2. **`sessions`** — активные пользовательские сессии (связь `N:1` с `users`):
-   - `token` (`TEXT`, `PRIMARY KEY`) — случайный токен сессии для HttpOnly cookie;
-   - `user_id` (`INTEGER`, `FOREIGN KEY -> users(id)`) — владелец сессии;
-   - `created_at` (`TEXT`, `NOT NULL`) — время создания сессии.
-3. **`dishes`** — каталог блюд (15 позиций):
-   - `id` (`INTEGER`, `PRIMARY KEY AUTOINCREMENT`) — идентификатор блюда;
-   - `name` (`TEXT`, `NOT NULL`) — название;
-   - `category` (`TEXT`, `NOT NULL`) — категория (`pizza`, `pasta`, `soup`, `salad`, `dessert`);
-   - `price` (`INTEGER`, `NOT NULL`) — цена в рублях;
-   - `weight` (`TEXT`, `NOT NULL`) — вес или объем порции;
-   - `calories` (`INTEGER`, `NOT NULL`) — калорийность на 100 г;
-   - `prep_time` (`TEXT`, `NOT NULL`) — время приготовления;
-   - `description` (`TEXT`, `NOT NULL`) — состав и описание;
-   - `image` (`TEXT`, `NOT NULL`) — путь к изображению;
-   - `is_popular` (`INTEGER`, `NOT NULL`) — флаг отображения на главной (`1` или `0`).
-4. **`orders`** — оформленные заказы (связь `N:1` с `users`):
-   - `id` (`INTEGER`, `PRIMARY KEY AUTOINCREMENT`) — номер заказа;
-   - `user_id` (`INTEGER`, `FOREIGN KEY -> users(id)`) — заказчик;
-   - `customer_name` (`TEXT`, `NOT NULL`) — имя получателя;
-   - `phone` (`TEXT`, `NOT NULL`) — контактный телефон;
-   - `address` (`TEXT`, `NOT NULL`) — адрес доставки;
-   - `delivery_time` (`TEXT`, `NOT NULL`) — желаемое время доставки;
-   - `comment` (`TEXT`) — комментарий курьеру;
-   - `status` (`TEXT`, `NOT NULL`) — статус приготовления (по умолчанию `'Готовится'`);
-   - `total_price` (`INTEGER`, `NOT NULL`) — итоговая стоимость заказа;
-   - `created_at` (`TEXT`, `NOT NULL`) — дата и время оформления.
-5. **`order_items`** — позиции внутри заказа (связь `N:1` с `orders` и `dishes`):
-   - `id` (`INTEGER`, `PRIMARY KEY AUTOINCREMENT`) — идентификатор записи;
-   - `order_id` (`INTEGER`, `FOREIGN KEY -> orders(id)`) — ссылка на заказ;
-   - `dish_id` (`INTEGER`, `FOREIGN KEY -> dishes(id)`) — ссылка на блюдо;
-   - `quantity` (`INTEGER`, `NOT NULL`) — количество порций;
-   - `price` (`INTEGER`, `NOT NULL`) — цена блюда на момент заказа.
+Пять связанных таблиц (в `dishes` — 15 позиций):
+- `users` (`id` PK, `name`, `email` UNIQUE, `password_hash`, `created_at`) — пользователи;
+- `sessions` (`token` PK, `user_id` FK -> `users.id`, `created_at`) — сессии для `HttpOnly` cookie;
+- `dishes` (`id` PK, `name`, `category`, `price`, `weight`, `calories`, `prep_time`, `description`, `image`, `is_popular`) — каталог;
+- `orders` (`id` PK, `user_id` FK -> `users.id`, `customer_name`, `phone`, `address`, `delivery_time`, `comment`, `status`, `total_price`, `created_at`) — заказы;
+- `order_items` (`id` PK, `order_id` FK -> `orders.id`, `dish_id` FK -> `dishes.id`, `quantity`, `price`) — позиции заказа.
 
 ## Запуск через Docker
-
-1. Создайте файл `.env` на основе шаблона `.env.example`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Соберите образ и запустите контейнер:
+1. Создайте `.env` из `.env.example`.
+2. Соберите и запустите контейнер:
    ```bash
    docker build -t bistro-bazilik .
    docker run -p 8000:8000 --env-file .env bistro-bazilik
-   ```
-3. Откройте в браузере `http://localhost:8000`.
-
-## Локальный запуск без Docker
-
-```bash
-py -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
-После запуска приложение доступно по адресу `http://127.0.0.1:8000`.
 
 ## Что реализовано по этапам
 
