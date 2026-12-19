@@ -1,7 +1,7 @@
 import os
 import secrets
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -15,7 +15,7 @@ from db import get_conn, init_db
 
 BASE_DIR = Path(__file__).parent
 SESSION_COOKIE = "session_token"
-SPB_TZ = ZoneInfo("Europe/Moscow")
+SPB_TZ = timezone(timedelta(hours=3))
 
 
 @asynccontextmanager
